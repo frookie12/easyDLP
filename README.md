@@ -6,4 +6,10 @@ so if you don't have it installed, this wrapper won't work.
 
 2. Put yt-dlp.exe in the same folder as this wrapper, or add it to your PATH variable.
 
-3. Run the wrapper
+3. To create an executable, open PowerShell or some shit in your project folder and then:
+```
+python -m PyInstaller --onefile easyDLP src\menu.py         # for terminal version
+
+
+LOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOL       # for GUI version
+```
