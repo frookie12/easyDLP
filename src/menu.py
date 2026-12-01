@@ -48,7 +48,7 @@ def run_ytdlp(choice, url):
     if choice == 1:
         arguments = [
             str(ytdlp),
-            "-P", str(output_folder),
+            "-P", str(output_folder),       # -P : Set the output directory
             "-f", "bv*+ba/b",
             "--merge-output-format", "mp4",
             url,
@@ -111,3 +111,7 @@ if __name__ == "__main__":
         main()
     except (KeyboardInterrupt, EOFError):
         print("\nExiting easyDLP.")
+
+# TODO:
+# - allow selection for audio format (mp3, wav, flac, etc.)
+# - allow specifying output folder and filename
