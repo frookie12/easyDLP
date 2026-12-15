@@ -27,6 +27,63 @@ def find_ytdlp():
     return None
 
 
+def select_format(choice):
+    video_format = ["3gp", "aac", "flv", "m4a", "mp3", "mp4", "ogg", "wav", "webm"]
+    audio_format = ["aac", "alac", "flac", "m4a", "mp3", "opus", "vorbis", "wav"]
+
+    select = ""
+
+    while True:
+
+        if choice == 1:
+            for i in range(0, len(video_format)):
+                if i == 4 or i == 7:
+                    print(f"{i + 1}. {video_format[i]} (UNSUPPORTED TBD)")      # TODO: figure out yt-dlp keyword for mp3 and wav
+                    continue
+
+                print(f"{i + 1}. {video_format[i]}")
+
+            try:
+                select = int(input("Select your format (e.g. 1); Enter 0 to cancel: "))
+
+                if select == 0:
+                    return None
+
+                if (select < 0 or select > len(video_format)):
+                    print("Invalid choice. Please try again.")
+                    continue
+
+                return video_format[select - 1]
+
+            except ValueError:
+                print("Please enter a number.")
+                continue
+
+
+        elif choice == 2:
+            for i in range(0, len(audio_format)):
+                print(f"{i + 1}. {audio_format[i]}")
+
+            try:
+                select = int(input("Select your format (e.g. 1); Enter 0 to cancel: "))
+
+                if select == 0:
+                    return None
+
+                if (select < 0 or select > len(audio_format)):
+                    print("Invalid choice. Please try again.")
+                    continue
+
+                return audio_format[select - 1]
+
+            except ValueError:
+                print("Please enter a number.")
+                continue
+
+       # else:
+       #     pass    # should be error here or something idk yet
+
+
 def run_ytdlp(choice, url):
     ytdlp = find_ytdlp()
     if ytdlp is None:
@@ -45,24 +102,28 @@ def run_ytdlp(choice, url):
         print(f"Could not create the download folder:\n{error}")
         return False
 
-    if choice == 1:
+    format = select_format(choice)
+    if format is None:
+        return False
+
+    if choice == 1 and format is not None:
         arguments = [
             str(ytdlp),
             "-P", str(output_folder),       # -P : Set the output directory
             "-f", "bv*+ba/b",
-            "--merge-output-format", "mp4",
+            "--merge-output-format", format,
             url,
         ]
-    elif choice == 2:
+    elif choice == 2 and format is not None:
         arguments = [
             str(ytdlp),
             "-P", str(output_folder),
             "-x",
-            "--audio-format", "mp3",
+            "--audio-format", format,
             url,
         ]
     else:
-        print("Unknown download option.")
+        print("Unknown download option")
         return False
 
     try:

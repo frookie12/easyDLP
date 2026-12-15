@@ -32,7 +32,6 @@ if __name__ == "__main__":
         print("\nExiting easyDLP.")
 
 # TODO:
-# - allow selection for audio format (mp3, wav, flac, etc.)
 # - allow specifying output folder and filename
 # - add options for other social media (Instagram, Twitter)
 #   -> ESPECIALLY for Twitter:
