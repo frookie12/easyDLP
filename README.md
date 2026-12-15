@@ -8,7 +8,7 @@ so if you don't have it installed, this wrapper won't work.
 
 3. To create an executable, open PowerShell or some shit in your project folder and then:
 ```
-python -m PyInstaller --onefile easyDLP src\menu.py         # for terminal version
+python -m PyInstaller --onefile --name easyDLP src\menu.py         # for terminal version
 
 
 LOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOLOL       # for GUI version
