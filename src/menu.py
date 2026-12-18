@@ -30,12 +30,3 @@ if __name__ == "__main__":
         main()
     except (KeyboardInterrupt, EOFError):
         print("\nExiting easyDLP.")
-
-# TODO:
-# - allow specifying output folder and filename
-# - add options for other social media (Instagram, Twitter)
-#   -> ESPECIALLY for Twitter:
-#   -> make sure to download only the content on the tweet, do not download the content
-#      inside the reply/thread
-
-# NB: When done, try learning how to implement this in Android
