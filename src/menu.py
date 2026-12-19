@@ -10,14 +10,14 @@ def main():
         try:
             choice = int(input("Enter your choice (1-3): "))
         except ValueError:
-            print("Please enter a number.")
+            print("Please enter a number.\n")
             continue
 
         if choice == 3:
             break
 
         if choice < 1 or choice > 3:
-            print("Invalid choice. Please try again.")
+            print("Invalid choice. Please try again.\n")
             continue
 
         url = input("Enter the URL (including HTTPS path): ")
