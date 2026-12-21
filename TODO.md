@@ -1,5 +1,5 @@
 # TODO:
-- [ ] allow specifying output folder and filename
+- [x] allow specifying output folder and filename
 - [ ] show the necessary metadata of that link (e.g title, duration etc.)
       before letting the user change the filename/make it default
 

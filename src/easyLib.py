@@ -4,6 +4,52 @@ import subprocess
 import sys
 from urllib.parse import urlparse
 
+import tkinter as tk
+from tkinter import filedialog
+
+
+def choose_output_folder():
+
+    try:
+        root = tk.Tk()
+        root.withdraw()     # hide empty Tkinter window
+
+        folder = ""
+
+        defaultFolder = Path.home() / "Downloads" / "easyDLP_downloads"
+        defaultFolder.mkdir(parents=True, exist_ok=True)
+
+        while True:
+            yesNo = str(input(f"Use the default download folder in {defaultFolder}? (y/n): "))
+            match yesNo:
+                case 'y' | 'Y':
+                    return defaultFolder
+
+                case 'n' | 'N':
+                    selected = filedialog.askdirectory(
+                        title="Choose download folder",
+                        initialdir=str(defaultFolder),
+                        mustexist=True,
+                        parent=root
+                    )
+                    break
+
+                case _:
+                    print("Invalid input. Please try again.")
+                    continue
+
+        if (selected):
+            return Path(selected)
+
+        print(f"No folder selected; using default: {defaultFolder}")
+        return defaultFolder
+
+        #return Path(selected) if folder else None     # None means the user cancels
+
+    finally:
+        root.destroy()
+
+
 
 def is_valid_url(url):
     parsed_url = urlparse(url)
@@ -49,8 +95,12 @@ def select_format(choice):
                 if select == 0:
                     return None
 
+                if (select - 1 == 4 or select - 1 == 7 ):
+                    print(f"'{video_format[select-1]}' is not supported yet.\n")
+                    continue
+
                 if (select < 0 or select > len(video_format)):
-                    print("Invalid choice. Please try again.")
+                    print("Invalid choice. Please try again.\n")
                     continue
 
                 return video_format[select - 1]
@@ -71,13 +121,13 @@ def select_format(choice):
                     return None
 
                 if (select < 0 or select > len(audio_format)):
-                    print("Invalid choice. Please try again.")
+                    print("Invalid choice. Please try again.\n")
                     continue
 
                 return audio_format[select - 1]
 
             except ValueError:
-                print("Please enter a number.")
+                print("Please enter a number.\n")
                 continue
 
        # else:
@@ -95,9 +145,13 @@ def run_ytdlp(choice, url):
         print("Please enter a valid HTTP or HTTPS URL.")
         return False
 
-    output_folder = Path.home() / "Downloads"
     try:
-        output_folder.mkdir(parents=True, exist_ok=True)
+        output_folder = choose_output_folder()
+
+        if (output_folder is None):
+            raise Exception("The selected folder does not exist.")
+            return false
+
     except OSError as error:
         print(f"Could not create the download folder:\n{error}")
         return False
