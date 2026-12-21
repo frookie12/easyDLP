@@ -1,7 +1,7 @@
 # TODO:
-- [x] allow specifying output folder and filename
 - [ ] show the necessary metadata of that link (e.g title, duration etc.)
       before letting the user change the filename/make it default
+- [ ] move/sort the output file into subfolders (video/audio) in the default file even before and after using
 
 ## Optional TODO:
 - [ ] write a script to ask whether yt-dlp should be updated
@@ -9,7 +9,10 @@
 - [ ] event handlers:
   * keyboard interruption
   * mouse wheel for selection 
-- [ ] add options for other social media (Instagram, Twitter)
+- [ ] before downloading, give a warning when:
+  * video quality > 1080p
+  * video/audio size > 100 MB
+  * lolololololololololololololol
 
 ### Nota Bene: 
 > - When done, try learning how to implement this in **Android**
