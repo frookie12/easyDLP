@@ -2,6 +2,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import json
 from urllib.parse import urlparse
 
 import tkinter as tk
@@ -133,6 +134,67 @@ def select_format(choice):
        # else:
        #     pass    # should be error here or something idk yet
 
+def get_warnings(choice, format, url, ytdlp = find_ytdlp()):
+    metadata_args = [str(ytdlp), "--dump-single-json", "--no-warnings"]
+
+    if choice == 1:
+        metadata_args += ["-f", "bv*+ba/b", "--merge-output-format", format]
+
+    elif choice == 2:
+        metadata_args += ["-x", "--audio-format", format]
+
+    metadata_args.append(url)
+
+    result = subprocess.run(
+        metadata_args,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    info = json.loads(result.stdout)
+
+    selected_formats = info.get("requested_formats") or [info]
+
+    height = max(
+        (item.get("height") or 0 for item in selected_formats),
+        default=0
+    )
+
+    sizes = [
+        item.get("filesize") or item.get("filesize_approx")
+        for item in selected_formats
+    ]
+
+    estimated_size = (
+        sum(sizes)
+        if sizes and all(size is not None for size in sizes)
+        else None
+    )
+
+    warnings = []
+
+    if height > 1000:
+        warnings.append(f"Selected video quality is {height}p (above 1080p).")
+
+    if estimated_size is not None and estimated_size > 100 * 1024 * 1024:
+        size_mib = estimated_size / (1024 * 1024)
+        warnings.append(f"Estimated size is {size_mib:.0f} MiB (over 100 MiB).")
+
+    if warnings:
+        print("\n".join(warnings))
+        while True:
+            answer = str(input("Continue anyway? (y/n): ").strip().lower())
+            if answer == "y":
+                # print("Download cancelled")
+                return True
+            elif answer == "n":
+                return False
+            else:
+                print("Invalid choice. Try again.")
+                continue
+
+    return True
+
 
 def run_ytdlp(choice, url):
     ytdlp = find_ytdlp()
@@ -152,45 +214,51 @@ def run_ytdlp(choice, url):
             raise Exception("The selected folder does not exist.")
             return false
 
-    except OSError as error:
-        print(f"Could not create the download folder:\n{error}")
-        return False
+        format = select_format(choice)
+        if format is None:
+            return False
 
-    format = select_format(choice)
-    if format is None:
-        return False
+        arguments = []
+        isContentOkay = get_warnings(choice, format, url, ytdlp)
 
-    if choice == 1 and format is not None:
-        arguments = [
-            str(ytdlp),
-            "-P", str(output_folder),       # -P : Set the output directory
-            "-f", "bv*+ba/b",
-            "--merge-output-format", format,
-            url,
-        ]
-    elif choice == 2 and format is not None:
-        arguments = [
-            str(ytdlp),
-            "-P", str(output_folder),
-            "-x",
-            "--audio-format", format,
-            url,
-        ]
-    else:
-        print("Unknown download option")
-        return False
+        if (isContentOkay):
+            if choice == 1 and format is not None:
+                arguments = [
+                    str(ytdlp),
+                    "-P", str(output_folder),  # -P : Set the output directory
+                    "-f", "bv*+ba/b",
+                    "--merge-output-format", format,
+                    url,
+                ]
+            elif choice == 2 and format is not None:
+                arguments = [
+                    str(ytdlp),
+                    "-P", str(output_folder),
+                    "-x",
+                    "--audio-format", format,
+                    url,
+                ]
+        elif not isContentOkay:
+            print("Download cancelled\n")
+            return False
+        else:
+            print("Unknown download option\n")
+            return False
 
-    try:
         subprocess.run(arguments, check=True)
+
+    except OSError as error:
+        print(f"Could not create the download folder:\n{error}\n")
+        return False
     except FileNotFoundError:
         print("Windows could not start yt-dlp.exe.")
         return False
     except subprocess.CalledProcessError as error:
-        print(f"yt-dlp failed with exit code {error.returncode}.")
+        print(f"yt-dlp failed with exit code {error.returncode}.\n")
         return False
     except OSError as error:
-        print(f"Could not start yt-dlp:\n{error}")
+        print(f"Could not start yt-dlp:\n{error}\n")
         return False
 
-    print(f"Download finished. The file should be in:\n{output_folder}")
+    print(f"Download finished. The file should be in:\n{output_folder}\n")
     return True

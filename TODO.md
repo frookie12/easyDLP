@@ -9,7 +9,7 @@
 - [ ] event handlers:
   * keyboard interruption
   * mouse wheel for selection 
-- [ ] before downloading, give a warning when:
+- [x] before downloading, give a warning when:
   * video quality > 1080p
   * video/audio size > 100 MB
   * lolololololololololololololol
