@@ -8,9 +8,58 @@ from urllib.parse import urlparse
 import tkinter as tk
 from tkinter import filedialog
 
+video_format = ["3gp", "aac", "flv", "m4a", "mp3", "mp4", "ogg", "wav", "webm"]
+audio_format = ["aac", "alac", "flac", "m4a", "mp3", "opus", "vorbis", "wav"]
 
-def choose_output_folder():
+def sort_default_folder():
+    defaultFolder = defaultFolder = Path.home() / "Downloads" / "easyDLP_downloads"
+    videoFolder = defaultFolder / "video"
+    audioFolder = defaultFolder / "audio"
 
+    for file in defaultFolder.iterdir():    # iterdir() checks files directly inside the default folder
+        if not file.is_file():
+            continue
+
+        extension = file.suffix.lstrip(".").lower()
+
+        if extension in video_format:
+            destination = videoFolder / file.name
+        elif extension in audio_format:
+            destination = audioFolder / file.name
+        """ 
+        elif extension == "webm":
+            while True:
+                whichFolder = int(input(f"Put {str(file.name)} in which folder?: "))
+
+                print("==========")
+                print("1. Video")
+                print("2. Audio")
+                print("3. Skip")
+                print("==========")
+
+                match whichFolder:
+                    case 1:
+                        destination = videoFolder / file.name
+                        break
+                    case 2:
+                        destination = audioFolder / file.name
+                        break
+                    case 3:
+                        print("Skipping the file...\n")
+                        break
+
+                    case _:
+                        print("Invalid input. Please try again.")
+                        continue
+        else:
+            continue        # skip the file if "not supported"
+        """
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(file), str(destination))
+        print(f"Moving {file.name} -> {destination.parent.name}/")
+
+
+def choose_output_folder(choice):
     try:
         root = tk.Tk()
         root.withdraw()     # hide empty Tkinter window
@@ -24,7 +73,18 @@ def choose_output_folder():
             yesNo = str(input(f"Use the default download folder in {defaultFolder}? (y/n): "))
             match yesNo:
                 case 'y' | 'Y':
-                    return defaultFolder
+                    if (choice == 1):
+                        defaultFolder = Path.home() / "Downloads" / "easyDLP_downloads" / "video"
+                        defaultFolder.mkdir(parents=True, exist_ok=True)
+                        return defaultFolder
+
+                    elif (choice == 2):
+                        defaultFolder = Path.home() / "Downloads" / "easyDLP_downloads" / "audio"
+                        defaultFolder.mkdir(parents=True, exist_ok=True)
+                        return defaultFolder
+
+                    else:
+                        return None
 
                 case 'n' | 'N':
                     selected = filedialog.askdirectory(
@@ -75,17 +135,12 @@ def find_ytdlp():
 
 
 def select_format(choice):
-    video_format = ["3gp", "aac", "flv", "m4a", "mp3", "mp4", "ogg", "wav", "webm"]
-    audio_format = ["aac", "alac", "flac", "m4a", "mp3", "opus", "vorbis", "wav"]
-
     select = ""
-
     while True:
-
         if choice == 1:
             for i in range(0, len(video_format)):
                 if i == 4 or i == 7:
-                    print(f"{i + 1}. {video_format[i]} (UNSUPPORTED TBD)")      # TODO: figure out yt-dlp keyword for mp3 and wav
+                    print(f"{i + 1}. {video_format[i]} (UNSUPPORTED TBD)")
                     continue
 
                 print(f"{i + 1}. {video_format[i]}")
@@ -208,7 +263,7 @@ def run_ytdlp(choice, url):
         return False
 
     try:
-        output_folder = choose_output_folder()
+        output_folder = choose_output_folder(choice)
 
         if (output_folder is None):
             raise Exception("The selected folder does not exist.")
