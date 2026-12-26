@@ -7,7 +7,7 @@
    *  find out which website -> paste the content ID into suitable link -> call browser
 
 ## Optional TODO:
-- [ ] write a script to ask whether yt-dlp should be updated
+- [x] write a script to ask whether yt-dlp should be updated
 - [ ] write error handlers
 - [ ] event handlers:
   * keyboard interruption

@@ -1,6 +1,7 @@
 import easyLib as el
 from pathlib import Path
 import os
+import subprocess
 
 def main():
     while True:
@@ -8,7 +9,8 @@ def main():
         print("1. Download video")
         print("2. Download audio")
         print("3. Show easyDLP default directory")
-        print("4. Exit")
+        print("4. Update yt-dlp")
+        print("5. Exit")
 
         try:
             choice = int(input("Enter your choice (1-4): "))
@@ -24,9 +26,16 @@ def main():
             continue
 
         if choice == 4:
+            ytdlp = el.find_ytdlp()
+            args = [ytdlp, "-U"]
+
+            subprocess.run(args, check=True)
+            continue
+
+        if choice == 5:
             break
 
-        if choice < 1 or choice > 4:
+        if choice < 1 or choice > 5:
             print("Invalid choice. Please try again.\n")
             continue
 
